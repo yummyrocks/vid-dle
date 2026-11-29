@@ -7,49 +7,36 @@ import FeedbackPopup from "@/components/FeedbackPopup";
 import GameHeader from "@/components/GameHeader";
 import MaterialScreen from "@/components/MaterialScreen";
 import ResultScreen from "@/components/ResultScreen";
-import ThemeToggle from "@/components/ThemeToggle";
 import VideoPlayer from "@/components/VideoPlayer";
 import ZoomModal from "@/components/ZoomModal";
 import { UNLOCK_STEPS, pickRandomSession } from "@/lib/questions";
 import type { Question } from "@/lib/questions";
 import { calcScore } from "@/lib/score";
 import type { Answer } from "@/lib/types";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 
-type GamePhase = "intro" | "playing" | "result" | "material";
+type GamePhase = "intro" | "playing" | "result" | "material" | "loading";
 
 type FeedbackState = {
-  correct: boolean;
+  isCorrect: boolean;
   correctAnswer: Answer;
   hint: string;
 } | null;
 
 const BEST_SCORE_KEY = "vid-dle-best-score";
 
-let currentPhaseG:GamePhase;
-let randomSession: Question[];
-if (typeof window !== 'undefined') {
-  
-  const raw = document.cookie.split("; ").find((row)=>row.startsWith("game-phase="));
-
-  if (!raw) {
-    document.cookie=`game-phase=intro; path=/; max-age=${ 60 * 60 * 24 * 30} SameSite=Lax`
-    currentPhaseG = "intro";
-  } else currentPhaseG = raw.slice("game-phase=".length) as GamePhase
-  
-  if (currentPhaseG === "intro") { redirect('/home'); } 
-  else if (currentPhaseG === "playing") {randomSession = pickRandomSession()}
-  
-  
+function readPhaseCookie(): string | null {
+  const raw = document.cookie
+  .split("; ")
+  .find((row) => row.startsWith("game-phase="));
+  return raw ? raw.slice("game-phase=".length) : null;
 }
 
 export default function Home() {
   
-  const [phase, setPhase] = useState<GamePhase>(currentPhaseG);
-  
-
-  const [session, setSession] = useState<Question[]>(randomSession);
+  const router = useRouter();
+  const [phase, setPhase] = useState<GamePhase>("loading");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [unlockIndex, setUnlockIndex] = useState(0);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
@@ -61,29 +48,51 @@ export default function Home() {
     return raw !== null ? Number(raw) : null;
   });
 
-  const question = session[currentIndex];
   const unlockedFraction = UNLOCK_STEPS[unlockIndex] ?? 1;
   const soundOn = unlockIndex >= 1;
   const score = calcScore(correctCount);
 
+  const [session, setSession] = useState<Question[]>([]);
   
-
+  useEffect(() => {
+    if (readPhaseCookie() === "playing") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSession(pickRandomSession(false));
+      setPhase("playing");
+    } else {
+      router.replace("/home");
+    }
+  }, [router]);
+  
+  const question = session[currentIndex];
+  
+  const restartGame = () => {
+    setSession(pickRandomSession(true));
+    setCurrentIndex(0);
+    setCorrectCount(0);
+    setUnlockIndex(0);
+    setFeedback(null);
+    setZoomOpen(false);
+    setPhase("playing");
+  }
+  
   const handleUnsure = () => {
     setUnlockIndex((index) => Math.min(index + 1, UNLOCK_STEPS.length - 1));
   };
-
+  
   const handleChoose = (answer: Answer) => {
     if (!question || feedback) return;
-    const correct = answer === question.answer;
-    if (correct) setCorrectCount((count) => count + 1);
-    setFeedback({ correct, correctAnswer: question.answer, hint: question.hint });
+    const isCorrect = answer === question.answer;
+    console.log(isCorrect)
+    if (isCorrect) setCorrectCount((count) => count + 1);
+    setFeedback({ isCorrect, correctAnswer: question.answer, hint: question.hint });
   };
-
+  
   const handleNext = () => {
     setFeedback(null);
     setUnlockIndex(0);
     setZoomOpen(false);
-
+    
     const isLast = currentIndex + 1 >= session.length;
     if (isLast) {
       const finalScore = calcScore(correctCount);
@@ -97,27 +106,30 @@ export default function Home() {
       setCurrentIndex((index) => index + 1);
     }
   };
-
-
+  
+  console.log(question)
+  
   if (phase === "result")
     return (
-      <ResultScreen
-        score={score}
-        correctCount={correctCount}
-        bestScore={bestScore}
-        onRestart={startGame}
-        onOpenMaterial={() => setPhase("material")}
-        onHome={() => setPhase("intro")}
-      />
-    );
+  <ResultScreen
+  score={score}
+  correctCount={correctCount}
+  bestScore={bestScore}
+  onRestart={restartGame}
+  onOpenMaterial={() => setPhase("material")}
+  onHome={() => setPhase("intro")}
+  />
+);
 
-  if (phase === "material")
-    return <MaterialScreen onRestart={startGame} onHome={() => setPhase("intro")} />;
+if (phase === "loading" || !question) return null;
 
-  // if (!question) return null;
+if (phase === "material")
+  return <MaterialScreen onRestart={restartGame} onHome={() => setPhase("intro")} />;
 
-  return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 lg:py-8">
+// if (!question) return null;
+
+return (
+  <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 lg:py-8">
       <header className="mb-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-xl bg-primary">
@@ -128,7 +140,6 @@ export default function Home() {
             AI atau buatan manusia? Tebak dengan teliti.
           </p>
         </div>
-        <ThemeToggle />
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -167,7 +178,7 @@ export default function Home() {
 
       {feedback ? (
         <FeedbackPopup
-          correct={feedback.correct}
+          correct={feedback.isCorrect}
           correctAnswer={feedback.correctAnswer}
           hint={feedback.hint}
           onNext={handleNext}
