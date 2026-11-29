@@ -1,3 +1,4 @@
+import { SecurityCameraIcon } from "@phosphor-icons/react";
 import type { Answer } from "./types";
 
 type Difficulty = "mudah" | "sedang" | "sulit" | "sangat-sulit" | "ekstrem";
@@ -60,14 +61,29 @@ export const pools: Record<Difficulty, readonly Candidate[]> = {
 };
 
 /** Ambil 1 sesi berisi 5 soal: tiap difficulty diambil 1 kandidat acak. */
-export function pickRandomSession(): Question[] {
-  return DIFFICULTY_ORDER.map((difficulty) => {
+export function pickRandomSession( onSecondCycle: boolean ): Question[] {
+  
+  const firstCycle: Question[] = [];
+  const secondCycle: Question[] = [];
+
+
+  for (const difficulty of DIFFICULTY_ORDER) {
     const candidates = pools[difficulty];
-    const pick = candidates[Math.floor(Math.random() * candidates.length)];
-    return {
+    const pickIndex = Math.floor(Math.random() * candidates.length)
+    const pick = candidates[pickIndex];
+    const secondPick = candidates[(pickIndex + 1) % 2];
+    console.log(`${pick.src}: ${pickIndex}, ${secondPick.src}: ${(pickIndex + 1) % 2}`)
+    firstCycle.push({
       id: `${difficulty}-${pick.src}`,
       difficulty,
       ...pick,
-    };
-  });
+    })
+    secondCycle.push({
+      id: `${difficulty}-${secondPick.src}`,
+      difficulty,
+      ...secondPick,
+    }) 
+  }
+  if(onSecondCycle) return secondCycle
+  else return firstCycle;
 }
