@@ -11,7 +11,7 @@ import VideoPlayer from "@/components/VideoPlayer";
 import ZoomModal from "@/components/ZoomModal";
 import { UNLOCK_STEPS, pickRandomSession } from "@/lib/questions";
 import type { Question } from "@/lib/questions";
-import { calcScore } from "@/lib/score";
+import { calcScore, MULTS } from "@/lib/score";
 import type { Answer } from "@/lib/types";
 import { useRouter } from "next/navigation";
 
@@ -35,12 +35,18 @@ function readPhaseCookie(): string | null {
 
 export default function Home() {
   
+  // let finalScore = 0;
+
   const router = useRouter();
   const [phase, setPhase] = useState<GamePhase>("loading");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [unlockIndex, setUnlockIndex] = useState(0);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
-  const [correctCount, setCorrectCount] = useState(0);
+  // const [answerMult, setAnswerMult] = useState<number[]>([])
+  const [currentScore, setCurrentScore] = useState(0);
+  const [answers, setAnswers] = useState<boolean[]>([]);
+  const [mults, setMults] = useState<number[]>([]);
+  // const [answerList, setAnswerList] = useState<boolean[]>([]);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [bestScore, setBestScore] = useState<number | null>(() => {
     if (typeof window === "undefined") return null;
@@ -50,7 +56,7 @@ export default function Home() {
 
   const unlockedFraction = UNLOCK_STEPS[unlockIndex] ?? 1;
   const soundOn = unlockIndex >= 1;
-  const score = calcScore(correctCount);
+  // const score = calcScore(answerList, answerMult);
 
   const [session, setSession] = useState<Question[]>([]);
   
@@ -69,7 +75,7 @@ export default function Home() {
   const restartGame = () => {
     setSession(pickRandomSession(true));
     setCurrentIndex(0);
-    setCorrectCount(0);
+    // setanAwerList([]);
     setUnlockIndex(0);
     setFeedback(null);
     setZoomOpen(false);
@@ -83,8 +89,13 @@ export default function Home() {
   const handleChoose = (answer: Answer) => {
     if (!question || feedback) return;
     const isCorrect = answer === question.answer;
-    console.log(isCorrect)
-    if (isCorrect) setCorrectCount((count) => count + 1);
+
+    setAnswers((prev) => {
+      const next = [...prev];
+      next[currentIndex] = isCorrect;
+      return next;
+    });
+    setMults((prev) => [...prev, MULTS[unlockIndex]]);
     setFeedback({ isCorrect, correctAnswer: question.answer, hint: question.hint });
   };
   
@@ -95,25 +106,26 @@ export default function Home() {
     
     const isLast = currentIndex + 1 >= session.length;
     if (isLast) {
-      const finalScore = calcScore(correctCount);
-      setBestScore((prev) => {
-        const best = prev === null ? finalScore : Math.max(prev, finalScore);
-        window.localStorage.setItem(BEST_SCORE_KEY, String(best));
-        return best;
-      });
+      const finalScore = calcScore(answers, mults);
+      setCurrentScore(finalScore);
+
+      const best = bestScore === null ? finalScore : Math.max(bestScore, finalScore);
+      window.localStorage.setItem(BEST_SCORE_KEY, String(best));
+      setBestScore(best);
+
       setPhase("result");
     } else {
       setCurrentIndex((index) => index + 1);
     }
   };
   
-  console.log(question)
+  // console.log(question)
   
   if (phase === "result")
     return (
   <ResultScreen
-  score={score}
-  correctCount={correctCount}
+  score={currentScore}
+
   bestScore={bestScore}
   onRestart={restartGame}
   onOpenMaterial={() => setPhase("material")}
@@ -152,7 +164,7 @@ return (
         />
 
         <aside className="flex flex-col gap-5 rounded-2xl border border-stone-300 p-5 dark:border-white/10">
-          <GameHeader currentIndex={currentIndex} score={score} />
+          <GameHeader currentIndex={currentIndex} score={currentScore} />
           <DecisionBar
             canUnsure={unlockIndex < UNLOCK_STEPS.length - 1}
             locked={feedback !== null}

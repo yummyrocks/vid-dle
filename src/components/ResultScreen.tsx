@@ -1,12 +1,11 @@
 "use client";
 
 import { HouseIcon, PlayIcon } from "@phosphor-icons/react";
-import { MAX_SCORE, SCORE_PER_CORRECT, formatScore } from "@/lib/score";
 import ThemeToggle from "./ThemeToggle";
 
 type ResultScreenProps = {
   score: number;
-  correctCount: number;
+  // correctCount: number;
   bestScore: number | null;
   onRestart: () => void;
   onOpenMaterial: () => void;
@@ -15,13 +14,12 @@ type ResultScreenProps = {
 
 export default function ResultScreen({
   score,
-  correctCount,
   bestScore,
   onRestart,
   onOpenMaterial,
   onHome,
 }: ResultScreenProps) {
-  const perfect = score === MAX_SCORE;
+  // const perfect = score === MAX_SCORE;
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-10">
@@ -34,22 +32,21 @@ export default function ResultScreen({
           <PlayIcon size={28} weight="fill" className="text-white" />
         </span>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink">Vid-dle</h1>
-        <p className="mt-1 text-sm font-bold text-ink-soft">
+        {/* <p className="mt-1 text-sm font-bold text-ink-soft">
           {perfect ? "Sempurna! Semua Benar!" : "Sesi Selesai!"}
-        </p>
+        </p> */}
 
         <p className="mt-6 text-6xl font-extrabold tabular-nums text-primary">
           {score}
-          <span className="text-2xl text-ink-soft">/{MAX_SCORE}</span>
         </p>
 
         <div className="mt-6 grid grid-cols-3 gap-3 text-center">
           <div className="rounded-2xl border border-slate-900/10 bg-[#63e6be] p-3.5">
-            <p className="text-3xl font-extrabold leading-none text-slate-900">{correctCount}</p>
+            {/* <p className="text-3xl font-extrabold leading-none text-slate-900">{correctCount}</p> */}
             <p className="mt-1.5 text-xs font-bold text-slate-800">Benar</p>
           </div>
           <div className="rounded-2xl border border-slate-900/10 bg-[#f79ad3] p-3.5">
-            <p className="text-3xl font-extrabold leading-none text-slate-900">{5 - correctCount}</p>
+            {/* <p className="text-3xl font-extrabold leading-none text-slate-900">{5 - correctCount}</p> */}
             <p className="mt-1.5 text-xs font-bold text-slate-800">Salah</p>
           </div>
           <div className="rounded-2xl border border-slate-900/10 bg-[#8ed4fa] p-3.5">
@@ -58,9 +55,9 @@ export default function ResultScreen({
           </div>
         </div>
 
-        <p className="mt-4 text-xs text-ink-soft">
+        {/* <p className="mt-4 text-xs text-ink-soft">
           {correctCount} × {SCORE_PER_CORRECT} poin
-        </p>
+        </p> */}
       </div>
 
       <div className="mt-6 space-y-3">
@@ -89,9 +86,9 @@ export default function ResultScreen({
         </div>
       </div>
 
-      <p className="mt-4 text-center text-xs text-ink-soft">
+      {/* <p className="mt-4 text-center text-xs text-ink-soft">
         Skor terbaikmu: {formatScore(bestScore ?? 0)}
-      </p>
+      </p> */}
     </main>
   );
 }

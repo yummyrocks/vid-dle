@@ -72,7 +72,7 @@ export function pickRandomSession( onSecondCycle: boolean ): Question[] {
     const pickIndex = Math.floor(Math.random() * candidates.length)
     const pick = candidates[pickIndex];
     const secondPick = candidates[(pickIndex + 1) % 2];
-    console.log(`${pick.src}: ${pickIndex}, ${secondPick.src}: ${(pickIndex + 1) % 2}`)
+    // console.log(`${pick.src}: ${pickIndex}, ${secondPick.src}: ${(pickIndex + 1) % 2}`)
     firstCycle.push({
       id: `${difficulty}-${pick.src}`,
       difficulty,

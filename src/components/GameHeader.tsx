@@ -1,7 +1,6 @@
 "use client";
 
 import { DIFFICULTY_ORDER, DIFFICULTY_LABEL } from "@/lib/questions";
-import { formatScore } from "@/lib/score";
 
 type GameHeaderProps = {
   currentIndex: number;
@@ -15,9 +14,9 @@ export default function GameHeader({ currentIndex, score }: GameHeaderProps) {
         <span className="text-xs font-bold text-ink-soft">
           Soal {currentIndex + 1} / {DIFFICULTY_ORDER.length}
         </span>
-        <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-bold tabular-nums text-primary">
+        {/* <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-bold tabular-nums text-primary">
           {formatScore(score)}
-        </span>
+        </span> */}
       </div>
 
       <div className="flex gap-1.5">
