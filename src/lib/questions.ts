@@ -38,24 +38,24 @@ export const UNLOCK_STEPS = [0.2, 0.6, 1.0] as const;
  */
 export const pools: Record<Difficulty, readonly Candidate[]> = {
   mudah: [
-    { src: "/ai-video/ai-1.mp4", answer: "ai", hint: "Artefak pada detail kecil (tangan, tekstur) terlihat tidak konsisten." },
-    { src: "/human-video/human-1.mp4", answer: "human", hint: "Pencahayaan dan gerakan subjek alami serta konsisten sepanjang video." },
+    { src: "/ai-video/ai-1.mp4", answer: "ai", hint: "Perhatikan gerakan pemain, interaksi dengan bola, serta bentuk jaring gawang yang terlihat kurang konsisten." },
+    { src: "/human-video/human-1.mp4", answer: "human", hint: "Pantulan lampu, gerakan wiper, serta kondisi lalu lintas yang berubah secara alami di tengah hujan." },
   ],
   sedang: [
-    { src: "/ai-video/ai-2.mp4", answer: "ai", hint: "Latar belakang berubah halus antar frame dan kilatan cahaya tidak masuk akal." },
-    { src: "/human-video/human-2.mp4", answer: "human", hint: "Detail kecil seperti bayangan dan refleksi mengikuti hukum fisika." },
+    { src: "/ai-video/ai-2.mp4", answer: "ai", hint: "Ekspresi wajah dan gerakan interaksi kedua orang terlihat cukup natural, tetapi detail visual pergerakan kecil, serta suara percakapan patut diperhatikan." },
+    { src: "/human-video/human-2.mp4", answer: "human", hint: "Interaksi spontan para koki, pergerakan tangan saat memasak, serta perubahan bentuk makanan yang konsisten." },
   ],
   sulit: [
-    { src: "/ai-video/ai-3.mp4", answer: "ai", hint: "Gerakan mulus tapi ekspresi/audio tidak sinkron dengan situasi." },
-    { src: "/human-video/human-3.mp4", answer: "human", hint: "Noise kamera, gerakan tangan, dan mikrofon terdengar natural." },
+    { src: "/ai-video/ai-3.mp4", answer: "ai", hint: "Perubahan bentuk asap terlihat cukup meyakinkan, tetapi perhatikan karakter suara yang terdengar kurang natural dibandingkan situasi yang ditampilkan." },
+    { src: "/human-video/human-3.mp4", answer: "human", hint: "Aktivitas para pedagang, interaksi antarorang, serta gerakan kamera yang mengikuti situasi secara spontan." },
   ],
   "sangat-sulit": [
-    { src: "/ai-video/ai-1.mp4", answer: "ai", hint: "Perhatikan kilatan cahaya dan tekstur yang berulang secara tidak wajar." },
-    { src: "/human-video/human-2.mp4", answer: "human", hint: "Ketidaksempurnaan kecil (goyangan, fokus) justru menandai rekaman asli." },
+    { src: "/ai-video/ai-4.mp4", answer: "ai", hint: "Pantulan cahaya di jalan dan pergerakan kendaraan terlihat cukup realistis, tetapi konsistensi detail objek patut diamati." },
+    { src: "/human-video/human-4.mp4", answer: "human", hint: "Aktivitas panen yang dilakukan secara bersamaan, gerakan tubuh pekerja, serta interaksi mereka dengan peralatan dan lingkungan." },
   ],
   ekstrem: [
-    { src: "/ai-video/ai-2.mp4", answer: "ai", hint: "Cek detail mikro: lipatan baju dan refleksi mata yang terlalu 'sempurna'." },
-    { src: "/human-video/human-3.mp4", answer: "human", hint: "Kontinuitas detail kecil antar frame tidak bisa dipalsukan konsisten." },
+    { src: "/ai-video/ai-5.mp4", answer: "ai", hint: "Suara terdengar cukup natural, tetapi perhatikan detail wajah, rambut, serta bentuk dan pergerakan tubuh yang terkadang terlihat kurang konsisten." },
+    { src: "/human-video/human-5.mp4", answer: "human", hint: "Perhatikan ekspresi spontan, pergerakan orang di latar belakang, serta interaksi antarindividu yang berlangsung secara dinamis." },
   ],
 };
 
