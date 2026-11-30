@@ -1,5 +1,6 @@
-import { SecurityCameraIcon } from "@phosphor-icons/react";
 import type { Answer } from "./types";
+import { readCookie, setCookie } from "./cookies";
+
 
 type Difficulty = "mudah" | "sedang" | "sulit" | "sangat-sulit" | "ekstrem";
 
@@ -30,13 +31,11 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   ekstrem: "Ekstrem",
 };
 
-/** Tahap buka video dalam persentase durasi total (20% → 60% → 100%). */
-export const UNLOCK_STEPS = [0.2, 0.6, 1.0] as const;
+export type Session = {
+  firstCycle: Question[],
+  secondCycle: Question[],
+}
 
-/**
- * Pool kandidat video per difficulty.
- * ATURAN: tiap pool wajib punya minimal 1 video AI dan 1 video manusia.
- */
 export const pools: Record<Difficulty, readonly Candidate[]> = {
   mudah: [
     { src: "/ai-video/ai-1.mp4", answer: "ai", hint: "Perhatikan gerakan pemain, interaksi dengan bola, serta bentuk jaring gawang yang terlihat kurang konsisten." },
@@ -61,7 +60,7 @@ export const pools: Record<Difficulty, readonly Candidate[]> = {
 };
 
 /** Ambil 1 sesi berisi 5 soal: tiap difficulty diambil 1 kandidat acak. */
-export function pickRandomSession( onSecondCycle: boolean ): Question[] {
+export function makeSession(){
   
   const firstCycle: Question[] = [];
   const secondCycle: Question[] = [];
@@ -72,7 +71,6 @@ export function pickRandomSession( onSecondCycle: boolean ): Question[] {
     const pickIndex = Math.floor(Math.random() * candidates.length)
     const pick = candidates[pickIndex];
     const secondPick = candidates[(pickIndex + 1) % 2];
-    // console.log(`${pick.src}: ${pickIndex}, ${secondPick.src}: ${(pickIndex + 1) % 2}`)
     firstCycle.push({
       id: `${difficulty}-${pick.src}`,
       difficulty,
@@ -84,6 +82,12 @@ export function pickRandomSession( onSecondCycle: boolean ): Question[] {
       ...secondPick,
     }) 
   }
-  if(onSecondCycle) return secondCycle
-  else return firstCycle;
+  const payload = { firstCycle, secondCycle }
+  setCookie("session", JSON.stringify(payload))
+}
+
+export function parseSessionCookie(): Session{
+  const raw = readCookie("session");
+  if(!raw) return { firstCycle:[], secondCycle:[]}// biar cepet :))
+  return JSON.parse(raw)
 }
