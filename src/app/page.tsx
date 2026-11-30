@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 import { useEffect, useState } from "react";
 import { PlayIcon } from "@phosphor-icons/react";
@@ -6,17 +6,16 @@ import DecisionBar from "@/components/DecisionBar";
 import FeedbackPopup from "@/components/FeedbackPopup";
 import GameHeader from "@/components/GameHeader";
 import MaterialScreen from "@/components/MaterialScreen";
-import ResultScreen from "@/components/ResultScreen";
 import VideoPlayer from "@/components/VideoPlayer";
 import ZoomModal from "@/components/ZoomModal";
-import { UNLOCK_STEPS, pickRandomSession } from "@/lib/questions";
+import { makeSession, parseSessionCookie } from "@/lib/questions";
 import type { Question } from "@/lib/questions";
-import { calcScore, MULTS } from "@/lib/score";
+import { calcScore, MULTS, GAME_DIFFICULTY } from "@/lib/score";
 import type { Answer } from "@/lib/types";
 import { useRouter } from "next/navigation";
+import { readCookie, setCookie } from "@/lib/cookies";
 
-
-type GamePhase = "intro" | "playing" | "result" | "material" | "loading";
+type GamePhase = "intro" | "playing" | "material" | "loading";
 
 type FeedbackState = {
   isCorrect: boolean;
@@ -24,68 +23,76 @@ type FeedbackState = {
   hint: string;
 } | null;
 
-const BEST_SCORE_KEY = "vid-dle-best-score";
-
-function readPhaseCookie(): string | null {
-  const raw = document.cookie
-  .split("; ")
-  .find((row) => row.startsWith("game-phase="));
-  return raw ? raw.slice("game-phase=".length) : null;
-}
-
 export default function Home() {
-  
-  // let finalScore = 0;
-
   const router = useRouter();
   const [phase, setPhase] = useState<GamePhase>("loading");
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [unlockIndex, setUnlockIndex] = useState(0);
+  const [gameDifficulty, setGameDifficulty] = useState(0);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
-  // const [answerMult, setAnswerMult] = useState<number[]>([])
-  const [currentScore, setCurrentScore] = useState(0);
   const [answers, setAnswers] = useState<boolean[]>([]);
-  const [mults, setMults] = useState<number[]>([]);
-  // const [answerList, setAnswerList] = useState<boolean[]>([]);
+  const [mults, setMults] = useState<number[]>([]); // index = nomor ke brp, isi array = nilai multipliernya
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [hint, setHint] = useState<string | undefined>(undefined);
   const [bestScore, setBestScore] = useState<number | null>(() => {
-    if (typeof window === "undefined") return null;
-    const raw = window.localStorage.getItem(BEST_SCORE_KEY);
-    return raw !== null ? Number(raw) : null;
+    // if (typeof window === "undefined") {
+
+    // }
+    const previousBest = Number(
+      window.localStorage.getItem("vid-dle-best-score"),
+    );
+    return previousBest ? previousBest : null;
   });
 
-  const unlockedFraction = UNLOCK_STEPS[unlockIndex] ?? 1;
-  const soundOn = unlockIndex >= 1;
-  // const score = calcScore(answerList, answerMult);
+  const summary = calcScore(answers, mults);
+  const unlockedFraction = GAME_DIFFICULTY[gameDifficulty] ?? 1;
+  const soundOn = gameDifficulty >= 1;
 
-  const [session, setSession] = useState<Question[]>([]);
-  
+  const [currentSession, setCurrentSession] = useState<Question[]>([]);
+
+  const restartGame = () => {
+    const sessions = parseSessionCookie();
+    setCurrentSession(sessions.secondCycle);
+    document.cookie = "session=; path=/; max-age=0;"; // hapus session cookie
+    document.cookie = "onSecondCycle=; path=/; max-age=0;";
+    setHint(undefined);
+    setCurrentIndex(0);
+    setGameDifficulty(0);
+    setFeedback(null);
+    setZoomOpen(false);
+    setPhase("playing");
+  };
+
   useEffect(() => {
-    if (readPhaseCookie() === "playing") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSession(pickRandomSession(false));
+    if (readCookie("game-phase") === "playing") {
+      const onSecondCycle = readCookie("onSecondCycle");
+      if (onSecondCycle) {
+        restartGame();
+      } else {
+        makeSession();
+        const sessions = parseSessionCookie();
+        setCurrentSession(sessions.firstCycle);
+      }
       setPhase("playing");
     } else {
       router.replace("/home");
     }
   }, [router]);
-  
-  const question = session[currentIndex];
-  
-  const restartGame = () => {
-    setSession(pickRandomSession(true));
-    setCurrentIndex(0);
-    // setanAwerList([]);
-    setUnlockIndex(0);
-    setFeedback(null);
-    setZoomOpen(false);
-    setPhase("playing");
-  }
-  
+
+  useEffect(() => {
+    if (gameDifficulty == 4) {
+      setHint(question.hint);
+    }
+  }, [gameDifficulty]);
+
+  const question = currentSession[currentIndex];
+
   const handleUnsure = () => {
-    setUnlockIndex((index) => Math.min(index + 1, UNLOCK_STEPS.length - 1));
+    setGameDifficulty((g) => g + 1);
+    if (gameDifficulty == 3) {
+      setHint(question.hint);
+    }
   };
-  
+
   const handleChoose = (answer: Answer) => {
     if (!question || feedback) return;
     const isCorrect = answer === question.answer;
@@ -95,59 +102,58 @@ export default function Home() {
       next[currentIndex] = isCorrect;
       return next;
     });
-    setMults((prev) => [...prev, MULTS[unlockIndex]]);
-    setFeedback({ isCorrect, correctAnswer: question.answer, hint: question.hint });
+    setMults((prev) => [...prev, MULTS[gameDifficulty]]);
+    setFeedback({
+      isCorrect,
+      correctAnswer: question.answer,
+      hint: question.hint,
+    });
   };
-  
+
   const handleNext = () => {
     setFeedback(null);
-    setUnlockIndex(0);
+    setGameDifficulty(0);
     setZoomOpen(false);
-    
-    const isLast = currentIndex + 1 >= session.length;
-    if (isLast) {
-      const finalScore = calcScore(answers, mults);
-      setCurrentScore(finalScore);
-
-      const best = bestScore === null ? finalScore : Math.max(bestScore, finalScore);
-      window.localStorage.setItem(BEST_SCORE_KEY, String(best));
-      setBestScore(best);
-
-      setPhase("result");
-    } else {
+    setHint(undefined);
+    const isLast = currentIndex + 1 >= currentSession.length;
+    if (!isLast) {
       setCurrentIndex((index) => index + 1);
+    } else {
+      const previoustBest = Number(
+        window.localStorage.getItem("vid-dle-best-score"),
+      );
+      const best = previoustBest
+        ? summary.finalScore
+        : Math.max(previoustBest, summary.finalScore);
+      window.localStorage.setItem("vid-dle-best-score", String(best));
+      setBestScore(best);
+      setCookie("summary", JSON.stringify(summary));
+      router.push("/results");
     }
   };
-  
-  // console.log(question)
-  
-  if (phase === "result")
+
+  if (phase === "loading" || !question) return null;
+
+  if (phase === "material")
     return (
-  <ResultScreen
-  score={currentScore}
+      <MaterialScreen
+        onRestart={restartGame}
+        onHome={() => {router.push("/home")}}
+      />
+    );
 
-  bestScore={bestScore}
-  onRestart={restartGame}
-  onOpenMaterial={() => setPhase("material")}
-  onHome={() => setPhase("intro")}
-  />
-);
+  if (!question) return null;
 
-if (phase === "loading" || !question) return null;
-
-if (phase === "material")
-  return <MaterialScreen onRestart={restartGame} onHome={() => setPhase("intro")} />;
-
-// if (!question) return null;
-
-return (
-  <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 lg:py-8">
+  return (
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 lg:py-8">
       <header className="mb-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-xl bg-primary">
             <PlayIcon size={18} weight="fill" className="text-white" />
           </span>
-          <h1 className="text-xl font-extrabold tracking-tight text-ink">Vid-dle</h1>
+          <h1 className="text-xl font-extrabold tracking-tight text-ink">
+            Vid-dle
+          </h1>
           <p className="hidden text-xs text-ink-soft sm:block">
             AI atau buatan manusia? Tebak dengan teliti.
           </p>
@@ -164,12 +170,16 @@ return (
         />
 
         <aside className="flex flex-col gap-5 rounded-2xl border border-stone-300 p-5 dark:border-white/10">
-          <GameHeader currentIndex={currentIndex} score={currentScore} />
+          <GameHeader
+            currentIndex={currentIndex}
+            score={summary.finalScore ?? 0}
+          />
           <DecisionBar
-            canUnsure={unlockIndex < UNLOCK_STEPS.length - 1}
+            canUnsure={gameDifficulty < GAME_DIFFICULTY.length - 1}
             locked={feedback !== null}
             onChoose={handleChoose}
             onUnsure={handleUnsure}
+            hint={hint}
           />
           <p className="text-center text-[11px] leading-relaxed text-ink-soft">
             {soundOn
