@@ -32,50 +32,39 @@ export default function Home() {
   const [mults, setMults] = useState<number[]>([]); // index = nomor ke brp, isi array = nilai multipliernya
   const [zoomOpen, setZoomOpen] = useState(false);
   const [hint, setHint] = useState<string | undefined>(undefined);
-  const [bestScore, setBestScore] = useState<number | null>(() => {
-    // if (typeof window === "undefined") {
-
-    // }
-    const previousBest = Number(
-      window.localStorage.getItem("vid-dle-best-score"),
-    );
-    return previousBest ? previousBest : null;
-  });
 
   const summary = calcScore(answers, mults);
   const unlockedFraction = GAME_DIFFICULTY[gameDifficulty] ?? 1;
   const soundOn = gameDifficulty >= 1;
 
   const [currentSession, setCurrentSession] = useState<Question[]>([]);
-
-  const restartGame = () => {
+  
+  const startGame = (onSecondCycle: boolean) => {
     const sessions = parseSessionCookie();
-    setCurrentSession(sessions.secondCycle);
-    document.cookie = "session=; path=/; max-age=0;"; // hapus session cookie
-    document.cookie = "onSecondCycle=; path=/; max-age=0;";
-    setHint(undefined);
+    setCurrentSession(onSecondCycle ? sessions.secondCycle : sessions.firstCycle);
     setCurrentIndex(0);
+    setHint(undefined);
     setGameDifficulty(0);
     setFeedback(null);
     setZoomOpen(false);
     setPhase("playing");
+    console.log("game restarted")
   };
 
   useEffect(() => {
     if (readCookie("game-phase") === "playing") {
-      const onSecondCycle = readCookie("onSecondCycle");
-      if (onSecondCycle) {
-        restartGame();
+      if (readCookie("onSecondCycle") && readCookie("session")) {
+        console.log("on second cycle");
+        startGame(true);
       } else {
         makeSession();
-        const sessions = parseSessionCookie();
-        setCurrentSession(sessions.firstCycle);
+        startGame(false);
       }
       setPhase("playing");
     } else {
       router.replace("/home");
     }
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     if (gameDifficulty == 4) {
@@ -118,14 +107,11 @@ export default function Home() {
     if (!isLast) {
       setCurrentIndex((index) => index + 1);
     } else {
-      const previoustBest = Number(
+      const previousBest = Number(
         window.localStorage.getItem("vid-dle-best-score"),
       );
-      const best = previoustBest
-        ? summary.finalScore
-        : Math.max(previoustBest, summary.finalScore);
+      const best = Math.max(previousBest, summary.finalScore);
       window.localStorage.setItem("vid-dle-best-score", String(best));
-      setBestScore(best);
       setCookie("summary", JSON.stringify(summary));
       router.push("/results");
     }

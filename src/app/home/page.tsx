@@ -1,5 +1,6 @@
 'use client'
 
+import { readCookie, setCookie } from "@/lib/cookies";
 import {
   GameControllerIcon,
   ImageIcon,
@@ -20,10 +21,21 @@ const STEPS = [
 export default function IntroScreen() {
   
   const router = useRouter();
+
   const onStart = () => {
-    document.cookie=`game-phase=playing; path=/; max-age=${ 60 * 60 * 24 * 30}; SameSite=Lax`;
-    router.push('/');
+    const phaseCookie = readCookie("game-phase")
+    if (!phaseCookie) {
+      setCookie("game-phase", "playing")
+    }
+    if (readCookie("onSecondCycle")) {
+      document.cookie = "session=; path=/; max-age=0;"; // hapus session cookie
+      document.cookie = "onSecondCycle=; path=/; max-age=0;";
+    }else{
+      setCookie("onSecondCycle", "true")
+    }
+    router.replace('/');
   }
+
   return (
     <main className="relative flex min-h-dvh w-full flex-col items-center overflow-hidden px-4 pb-8 pt-5 lg:px-10">
       {/* dekorasi latar */}

@@ -40,8 +40,13 @@ export default function ResultScreen() {
     router.push("/home")
   }
   const onRestart = () =>{
+    if (readCookie("onSecondCycle")) {
+      document.cookie = "session=; path=/; max-age=0;"; // hapus session cookie
+      document.cookie = "onSecondCycle=; path=/; max-age=0;";
+    }else{
+      setCookie("onSecondCycle", "true")
+    }
     router.push("/")
-    setCookie("onSecondCycle", "true")
   }
   const onMaterial = () =>{
     router.push("/material")

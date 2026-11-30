@@ -24,7 +24,6 @@ export function calcScore(answersList: boolean[], multList: number[]): Summary {
       finalScore = finalScore + (BASE_SCORE[index] * multList[index])
       totalCorrect = totalCorrect + 1
     } else finalScore = finalScore + 0
-    console.log(`${BASE_SCORE[index]} * ${multList[index]}`)
   }
   const totalFalse = 5 - totalCorrect;
   return { finalScore, totalCorrect, totalFalse };
