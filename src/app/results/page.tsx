@@ -43,6 +43,10 @@ export default function ResultScreen() {
     router.push("/")
     setCookie("onSecondCycle", "true")
   }
+  const onMaterial = () =>{
+    router.push("/material")
+    setCookie("onSecondCycle", "true")
+  }
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-10">
@@ -90,6 +94,7 @@ export default function ResultScreen() {
       <div className="mt-6 space-y-3">
         <button
           className="w-full rounded-2xl bg-primary px-6 py-4 text-base font-extrabold text-white transition hover:brightness-110 active:scale-[0.98]"
+          onClick={onMaterial}
         >
           Lanjut ke Materi Pembelajaran
         </button>

@@ -5,7 +5,6 @@ import { PlayIcon } from "@phosphor-icons/react";
 import DecisionBar from "@/components/DecisionBar";
 import FeedbackPopup from "@/components/FeedbackPopup";
 import GameHeader from "@/components/GameHeader";
-import MaterialScreen from "@/components/MaterialScreen";
 import VideoPlayer from "@/components/VideoPlayer";
 import ZoomModal from "@/components/ZoomModal";
 import { makeSession, parseSessionCookie } from "@/lib/questions";
@@ -134,13 +133,6 @@ export default function Home() {
 
   if (phase === "loading" || !question) return null;
 
-  if (phase === "material")
-    return (
-      <MaterialScreen
-        onRestart={restartGame}
-        onHome={() => {router.push("/home")}}
-      />
-    );
 
   if (!question) return null;
 
