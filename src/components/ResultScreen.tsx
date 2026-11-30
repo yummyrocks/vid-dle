@@ -2,10 +2,10 @@
 
 import { HouseIcon, PlayIcon } from "@phosphor-icons/react";
 import ThemeToggle from "./ThemeToggle";
+import type { Summary } from "@/lib/score";
 
 type ResultScreenProps = {
-  score: number;
-  // correctCount: number;
+  summary: Summary
   bestScore: number | null;
   onRestart: () => void;
   onOpenMaterial: () => void;
@@ -13,7 +13,7 @@ type ResultScreenProps = {
 };
 
 export default function ResultScreen({
-  score,
+  summary,
   bestScore,
   onRestart,
   onOpenMaterial,
@@ -37,16 +37,16 @@ export default function ResultScreen({
         </p> */}
 
         <p className="mt-6 text-6xl font-extrabold tabular-nums text-primary">
-          {score}
+          {summary.finalScore}
         </p>
 
         <div className="mt-6 grid grid-cols-3 gap-3 text-center">
           <div className="rounded-2xl border border-slate-900/10 bg-[#63e6be] p-3.5">
-            {/* <p className="text-3xl font-extrabold leading-none text-slate-900">{correctCount}</p> */}
+            <p className="text-3xl font-extrabold leading-none text-slate-900">{summary.totalCorrect}</p>
             <p className="mt-1.5 text-xs font-bold text-slate-800">Benar</p>
           </div>
           <div className="rounded-2xl border border-slate-900/10 bg-[#f79ad3] p-3.5">
-            {/* <p className="text-3xl font-extrabold leading-none text-slate-900">{5 - correctCount}</p> */}
+            <p className="text-3xl font-extrabold leading-none text-slate-900">{summary.totalFalse}</p>
             <p className="mt-1.5 text-xs font-bold text-slate-800">Salah</p>
           </div>
           <div className="rounded-2xl border border-slate-900/10 bg-[#8ed4fa] p-3.5">

@@ -1,6 +1,6 @@
 "use client";
 
-import { HandIcon, RobotIcon, UserIcon } from "@phosphor-icons/react";
+import { HandIcon, RobotIcon, UserIcon, HouseIcon } from '@phosphor-icons/react';
 import type { Answer } from "@/lib/types";
 
 type DecisionBarProps = {
@@ -10,9 +10,26 @@ type DecisionBarProps = {
   locked: boolean;
   onChoose: (answer: Answer) => void;
   onUnsure: () => void;
+  hint?: string;
 };
 
-export default function DecisionBar({ canUnsure, locked, onChoose, onUnsure }: DecisionBarProps) {
+
+export function HintText({ hint }: {hint?: string}){
+  if (hint) {
+    return(
+      <div>
+        Hint:
+        <br />
+        {hint}
+      </div>
+    )
+  }
+  else {
+    return null;
+  }
+}
+
+export default function DecisionBar({ canUnsure, locked, onChoose, onUnsure, hint }: DecisionBarProps) {
   return (
     <div className="flex flex-1 flex-col justify-center gap-3">
       <div className="grid grid-cols-2 gap-3">
@@ -52,6 +69,7 @@ export default function DecisionBar({ canUnsure, locked, onChoose, onUnsure }: D
           </span>
         </span>
       </button>
+      <HintText hint={hint}/>
     </div>
   );
 }
