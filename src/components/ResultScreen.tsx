@@ -27,7 +27,7 @@ export default function ResultScreen({
         <ThemeToggle />
       </div>
 
-      <div className="rounded-3xl border border-stone-300 p-6 text-center dark:border-white/10">
+      <div className="rounded-3xl border border-stone-300 p-4 text-center dark:border-white/10 sm:p-6">
         <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary">
           <PlayIcon size={28} weight="fill" className="text-white" />
         </span>
@@ -41,16 +41,16 @@ export default function ResultScreen({
         </p>
 
         <div className="mt-6 grid grid-cols-3 gap-3 text-center">
-          <div className="rounded-2xl border border-slate-900/10 bg-[#63e6be] p-3.5">
-            <p className="text-3xl font-extrabold leading-none text-slate-900">{summary.totalCorrect}</p>
+          <div className="min-w-0 rounded-2xl border border-slate-900/10 bg-[#63e6be] p-3 sm:p-3.5">
+            <p className="text-[clamp(1.25rem,4.5vw,1.875rem)] font-extrabold leading-none tabular-nums text-slate-900">{summary.totalCorrect}</p>
             <p className="mt-1.5 text-xs font-bold text-slate-800">Benar</p>
           </div>
-          <div className="rounded-2xl border border-slate-900/10 bg-[#f79ad3] p-3.5">
-            <p className="text-3xl font-extrabold leading-none text-slate-900">{summary.totalFalse}</p>
+          <div className="min-w-0 rounded-2xl border border-slate-900/10 bg-[#f79ad3] p-3 sm:p-3.5">
+            <p className="text-[clamp(1.25rem,4.5vw,1.875rem)] font-extrabold leading-none tabular-nums text-slate-900">{summary.totalFalse}</p>
             <p className="mt-1.5 text-xs font-bold text-slate-800">Salah</p>
           </div>
-          <div className="rounded-2xl border border-slate-900/10 bg-[#8ed4fa] p-3.5">
-            <p className="text-3xl font-extrabold leading-none text-slate-900">{bestScore ?? "-"}</p>
+          <div className="min-w-0 rounded-2xl border border-slate-900/10 bg-[#8ed4fa] p-3 sm:p-3.5">
+            <p className="text-[clamp(1.25rem,4.5vw,1.875rem)] font-extrabold leading-none tabular-nums text-slate-900">{bestScore ?? "-"}</p>
             <p className="mt-1.5 text-xs font-bold text-slate-800">Terbaik</p>
           </div>
         </div>

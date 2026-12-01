@@ -73,12 +73,15 @@ export default function IntroScreen({ onStart }: IntroScreenProps) {
 
         {/* AI vs Non-AI */}
         <section className="mt-8 flex items-center gap-3 sm:gap-6 lg:mt-10 lg:justify-center">
-          <div className="flex-1 rounded-3xl bg-primary p-4 sm:p-6 lg:max-w-sm lg:p-7">
-            <div className="mx-auto grid size-24 place-items-center rounded-2xl bg-white/95 sm:size-32 lg:size-40">
-              <RobotIcon size={72} className="text-primary lg:size-24" weight="fill" />
+          <div className="min-w-0 flex-1 rounded-3xl bg-primary p-3 sm:p-6 lg:max-w-sm lg:p-7">
+            <div className="mx-auto grid size-20 place-items-center rounded-2xl bg-white/95 sm:size-32 lg:size-40">
+              <RobotIcon size={56} className="text-primary lg:size-24" weight="fill" />
             </div>
-            <div className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-extrabold text-slate-900 lg:mt-5 lg:px-6 lg:text-base">
-              AI <SparkleIcon size={14} weight="fill" className="text-primary" />
+            <div className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-slate-900 sm:mt-4 sm:px-5 sm:py-2 sm:text-sm lg:mt-5 lg:px-6 lg:text-base">
+              <span className="hidden sm:inline-flex">
+                <SparkleIcon size={14} weight="fill" className="text-primary" />
+              </span>
+              AI
             </div>
           </div>
 
@@ -86,12 +89,15 @@ export default function IntroScreen({ onStart }: IntroScreenProps) {
             VS
           </span>
 
-          <div className="flex-1 rounded-3xl bg-accent p-4 sm:p-6 lg:max-w-sm lg:p-7">
-            <div className="mx-auto grid size-24 place-items-center rounded-2xl bg-white/95 sm:size-32 lg:size-40">
-              <ImageIcon size={68} className="text-accent lg:size-24" weight="fill" />
+          <div className="min-w-0 flex-1 rounded-3xl bg-accent p-3 sm:p-6 lg:max-w-sm lg:p-7">
+            <div className="mx-auto grid size-20 place-items-center rounded-2xl bg-white/95 sm:size-32 lg:size-40">
+              <ImageIcon size={56} className="text-accent lg:size-24" weight="fill" />
             </div>
-            <div className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-extrabold text-slate-900 lg:mt-5 lg:px-6 lg:text-base">
-              <ImageIcon size={14} weight="fill" className="text-accent" /> Non-AI
+            <div className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-slate-900 sm:mt-4 sm:px-5 sm:py-2 sm:text-sm lg:mt-5 lg:px-6 lg:text-base">
+              <span className="hidden sm:inline-flex">
+                <ImageIcon size={14} weight="fill" className="text-accent" />
+              </span>
+              Non-AI
             </div>
           </div>
         </section>
