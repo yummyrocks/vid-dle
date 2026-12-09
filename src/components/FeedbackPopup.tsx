@@ -3,7 +3,10 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import {
   CheckCircleIcon,
+  EyeIcon,
   LightbulbIcon,
+  RobotIcon,
+  UserIcon,
   XCircleIcon,
 } from "@phosphor-icons/react";
 import {
@@ -24,9 +27,20 @@ type FeedbackPopupProps = {
   onNext: () => void;
 };
 
-const ANSWER_LABEL: Record<Answer, string> = {
-  ai: "video buatan AI",
-  human: "video buatan manusia",
+const ANSWER_BADGE: Record<
+  Answer,
+  { label: string; pill: string; clueHeading: string }
+> = {
+  ai: {
+    label: "AI",
+    pill: "bg-[#63e6be] text-slate-900 border-slate-900/10",
+    clueHeading: "Petunjuk video AI",
+  },
+  human: {
+    label: "Bukan AI",
+    pill: "bg-[#8ed4fa] text-slate-900 border-slate-900/10",
+    clueHeading: "Petunjuk video asli",
+  },
 };
 
 const BURST_RAYS = [
@@ -100,6 +114,7 @@ export default function FeedbackPopup({
   }, [correct, baseScore, mult, earnedScore]);
 
   const tier = getMultTierStyle(mult);
+  const answerBadge = ANSWER_BADGE[correctAnswer];
   const successTitle = mult >= 3 ? "Tepat sekali!" : "Benar!";
 
   return (
@@ -112,8 +127,8 @@ export default function FeedbackPopup({
         role="alertdialog"
         aria-modal="true"
       >
-        <div className="flex items-center gap-3.5">
-          <div className="relative grid size-12 shrink-0 place-items-center">
+        <div className="flex items-center gap-3">
+          <div className="relative grid size-11 shrink-0 place-items-center">
             {correct
               ? BURST_RAYS.map((ray) => (
                   <span
@@ -131,29 +146,22 @@ export default function FeedbackPopup({
               : null}
             {correct ? (
               <CheckCircleIcon
-                size={44}
+                size={42}
                 className="relative text-success"
                 weight="fill"
               />
             ) : (
               <XCircleIcon
-                size={44}
+                size={42}
                 className="relative text-danger"
                 weight="fill"
               />
             )}
           </div>
 
-          <div className="min-w-0">
-            <h2 className="text-xl font-extrabold text-ink">
-              {correct ? successTitle : "Belum tepat"}
-            </h2>
-            <p className="text-sm text-ink-soft">
-              {correct
-                ? `Video ini memang ${ANSWER_LABEL[correctAnswer]}.`
-                : `Jawaban yang benar: ${ANSWER_LABEL[correctAnswer]}.`}
-            </p>
-          </div>
+          <h2 className="text-xl font-extrabold text-ink sm:text-2xl">
+            {correct ? successTitle : "Belum tepat"}
+          </h2>
         </div>
 
         {correct ? (
@@ -235,12 +243,46 @@ export default function FeedbackPopup({
           </div>
         )}
 
-        <div className="mt-4 rounded-xl bg-primary p-4">
-          <p className="flex items-center gap-2 text-xs font-bold text-white">
-            <LightbulbIcon size={14} weight="fill" /> Petunjuk
+        <section
+          aria-label={answerBadge.clueHeading}
+          className="relative mt-4 overflow-hidden rounded-2xl bg-card-soft p-4 ring-1 ring-line"
+        >
+          <EyeIcon
+            size={64}
+            weight="duotone"
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-3 -right-2 rotate-[-12deg] text-primary/10"
+          />
+
+          <div className="relative flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#fcd34d] text-slate-900">
+                <LightbulbIcon size={16} weight="fill" aria-hidden="true" />
+              </span>
+              <h3 className="text-sm font-extrabold text-ink">
+                Petunjuk
+              </h3>
+            </div>
+
+            <span
+              className={[
+                "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-extrabold",
+                answerBadge.pill,
+              ].join(" ")}
+            >
+              {correctAnswer === "ai" ? (
+                <RobotIcon size={13} weight="bold" aria-hidden="true" />
+              ) : (
+                <UserIcon size={13} weight="bold" aria-hidden="true" />
+              )}
+              <span>{answerBadge.label}</span>
+            </span>
+          </div>
+
+          <p className="relative mt-2.5 text-sm font-semibold leading-relaxed text-ink/85">
+            {hint}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-white/90">{hint}</p>
-        </div>
+        </section>
 
         <button
           type="button"
