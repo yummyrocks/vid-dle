@@ -12,10 +12,12 @@ import {
 type VideoPlayerProps = {
   className?: string;
   src: string;
-  /** 0.2 | 0.6 | 1.0 — seberapa banyak durasi video yang terbuka */
+  /** 0.2 | 0.4 | 1.0 — seberapa banyak durasi video yang terbuka */
   unlockedFraction: number;
   /** suara menyala setelah tekan "Kurang Yakin" pertama kali */
   soundOn: boolean;
+  /** jeda video saat popup feedback aktif agar suara umpan balik terdengar jelas */
+  forcePause?: boolean;
   onOpenZoom?: () => void;
 };
 
@@ -24,6 +26,7 @@ export default function VideoPlayer({
   src,
   unlockedFraction,
   soundOn,
+  forcePause = false,
   onOpenZoom,
 }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -41,8 +44,12 @@ export default function VideoPlayer({
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !duration) return;
-    if (video.paused) video.play().catch(() => {});
-  }, [unlockedFraction, duration]);
+    if (forcePause) {
+      if (!video.paused) video.pause();
+    } else if (video.paused) {
+      video.play().catch(() => {});
+    }
+  }, [unlockedFraction, duration, forcePause]);
 
   const handleLoadedMetadata = () => {
     const video = videoRef.current;

@@ -77,3 +77,112 @@ body {
   font-family: var(--font-nunito), system-ui, sans-serif;
   min-height: 100dvh;
 }
+
+/* ===== Motion tokens & micro-animations ===== */
+:root {
+  --ease-out-crisp: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mult-shift {
+  0% {
+    opacity: 0.7;
+    transform: translateY(-4px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes score-pop {
+  0% {
+    opacity: 0.65;
+    transform: translateY(4px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes eq-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes result-land {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes confetti-ray {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--ray-angle)) translateY(0) scaleY(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--ray-angle)) translateY(-30px) scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-modal-enter {
+    animation: modal-enter 280ms var(--ease-out-crisp) both;
+  }
+  .anim-mult-shift {
+    animation: mult-shift 240ms var(--ease-out-crisp) both;
+  }
+  .anim-score-pop {
+    animation: score-pop 260ms var(--ease-out-crisp) both;
+  }
+  .anim-eq-base {
+    animation: eq-step-in 300ms var(--ease-out-crisp) 60ms both;
+  }
+  .anim-eq-mult {
+    animation: eq-step-in 320ms var(--ease-expo-out) 300ms both;
+  }
+  .anim-eq-total {
+    animation: eq-step-in 340ms var(--ease-expo-out) 600ms both;
+  }
+  .anim-result-land {
+    animation: result-land 280ms var(--ease-out-crisp) both;
+  }
+  .anim-confetti-ray {
+    animation: confetti-ray 680ms var(--ease-expo-out) var(--ray-delay, 0ms) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-confetti-ray {
+    display: none;
+  }
+}
